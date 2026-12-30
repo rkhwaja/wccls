@@ -5,6 +5,7 @@ from niquests import AsyncSession, Session
 from .parser import Parser
 from .item_types import Item
 
+
 def _DoRequestSync(session, request):
 	if request.verb == 'GET':
 		response = session.get(request.url, allow_redirects=request.allowRedirects)
@@ -15,6 +16,7 @@ def _DoRequestSync(session, request):
 	response.raise_for_status()
 	return response.text
 
+
 async def _DoRequestAsync(session, request):
 	if request.verb == 'GET':
 		resp = await session.get(request.url, allow_redirects=request.allowRedirects)
@@ -24,6 +26,7 @@ async def _DoRequestAsync(session, request):
 		assert False, f'Unexpected request: {request}'
 	resp.raise_for_status()
 	return resp.text
+
 
 def BiblioCommons(subdomain: str, login: str, password: str) -> list[Item]:
 	"""Gets the list of items for a Bibliocommons site"""
@@ -36,6 +39,7 @@ def BiblioCommons(subdomain: str, login: str, password: str) -> list[Item]:
 			reqs.extend(parser.Receive(req.url, resp))
 	return parser.items
 
+
 async def BiblioCommonsAsync(subdomain: str, login: str, password: str) -> list[Item]:
 	"""Gets the list of items for a Bibliocommons site"""
 	parser = Parser(subdomain, login, password)
@@ -47,17 +51,21 @@ async def BiblioCommonsAsync(subdomain: str, login: str, password: str) -> list[
 			reqs.extend(parser.Receive(req.url, response))
 		return parser.items
 
+
 def Wccls(login: str, password: str) -> list[Item]:
 	"""Gets the list of items for the WCCLS site"""
 	return BiblioCommons('wccls', login, password)
+
 
 def MultCoLib(login: str, password: str) -> list[Item]:
 	"""Gets the list of items for the Multnomah County Library site"""
 	return BiblioCommons('multcolib', login, password)
 
+
 async def WcclsAsync(login: str, password: str) -> list[Item]:
 	"""Gets the list of items for the WCCLS site"""
 	return await BiblioCommonsAsync('wccls', login, password)
+
 
 async def MultCoLibAsync(login: str, password: str) -> list[Item]:
 	"""Gets the list of items for the Multnomah County Library site"""

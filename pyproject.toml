@@ -44,6 +44,9 @@ dev = [
 
 [tool.poe.tasks]
 audit = "pysentry-rs ."
+check = ["lint", "ty", "fmt-check"]
+fmt = "ruff format src tests"
+fmt-check = "ruff format --check src tests"
 lint = "ruff check src tests"
 ty = "ty check src tests"
 
@@ -59,6 +62,7 @@ lint.ignore = [
 	"A005",   # disallows shadowing a builtin module
 	"ANN",    # requires annotations
 	"B011",   # disallows assert False
+	"COM812", # checks for trailing comma, conflicts with formatter
 	"CPY001", # requires copyright notices
 	"D",      # requires docstrings
 	"DTZ",    # requires aware datetimes
@@ -88,7 +92,10 @@ lint.select = ["ALL"]
 
 [tool.ruff.lint.flake8-quotes]
 inline-quotes = "single"
-multiline-quotes = "single"
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "tab"
 
 [tool.pytest]
 pythonpath = ["src"]
