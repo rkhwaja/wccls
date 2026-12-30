@@ -11,6 +11,7 @@ from niquests import Session
 
 from wccls import Checkout, FormatType, HoldNotReady, HoldPaused, HoldReady, Item, Parser, StatusType
 
+
 class ItemJsonEncoder(JSONEncoder):
 	def default(self, o):
 		if isinstance(o, date):
@@ -20,6 +21,7 @@ class ItemJsonEncoder(JSONEncoder):
 		if isinstance(o, FormatType):
 			return str(o)
 		return super().default(o)
+
 
 def ItemObjectHook(o):
 	if 'status' not in o:
@@ -42,8 +44,10 @@ def ItemObjectHook(o):
 
 	return o
 
+
 def FilenameFromRequest(request):
 	return request.url.split('/')[-1].replace('?', '_')
+
 
 class BaseWrapper(ABC):
 	def __init__(self, subdomain, fileset, login, password):
@@ -61,6 +65,7 @@ class BaseWrapper(ABC):
 	def _DoRequest(self, request):
 		pass
 
+
 class CompareWrapper(BaseWrapper):
 	def __init__(self, subdomain, fileset, login, password):
 		super().__init__(subdomain, fileset, login, password)
@@ -72,9 +77,10 @@ class CompareWrapper(BaseWrapper):
 		with open(path, encoding='utf-8') as f:
 			return f.read()
 
+
 class SaveToFileWrapper(BaseWrapper):
 	def __init__(self, subdomain, fileset, login, password):
-		self._session = Session() # we need this initialized before we're called back on _DoRequest
+		self._session = Session()  # we need this initialized before we're called back on _DoRequest
 		super().__init__(subdomain, fileset, login, password)
 		with open(self._rootPath / 'output.json', 'w', encoding='utf-8') as f:
 			dump(self.items, f, cls=ItemJsonEncoder, indent='\t')
@@ -94,6 +100,7 @@ class SaveToFileWrapper(BaseWrapper):
 		with open(self._rootPath / FilenameFromRequest(request), 'w', encoding='utf-8') as f:
 			f.write(responseText)
 		return responseText
+
 
 def testWcclsParser(collect, fileset):
 	if collect == 'save':

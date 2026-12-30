@@ -10,6 +10,7 @@ from .item_types import Checkout, FormatType, HoldInTransit, HoldNotReady, HoldP
 
 _log = getLogger(__name__)
 
+
 # These are like the events in the sansio manifesto
 @dataclass
 class Request:
@@ -18,8 +19,10 @@ class Request:
 	data: dict
 	allowRedirects: bool
 
+
 def _MakeSoup(response):
 	return BeautifulSoup(response, 'html.parser')
+
 
 class Parser:
 	def __init__(self, subdomain, login, password):
@@ -80,6 +83,7 @@ class Parser:
 		self.items.extend(result)
 		return []
 
+
 def _ParseTitle(listItem):
 	title = listItem.find_all(class_='title-content')[0].text
 
@@ -88,40 +92,35 @@ def _ParseTitle(listItem):
 		title += ': ' + subtitleElement.text
 	return title
 
+
 def _ParseSuspended(listItem):
 	format_ = _ParseFormatInfo(listItem)
 	pauseDate = listItem.find(class_='cp-hold-pause-date')
-	return HoldPaused(
-		title=_ParseTitle(listItem),
-		reactivationDate=None if pauseDate is None else _ParseDate(pauseDate),
-		isDigital=_IsDigital(format_),
-		format=format_)
+	return HoldPaused(title=_ParseTitle(listItem), reactivationDate=None if pauseDate is None else _ParseDate(pauseDate), isDigital=_IsDigital(format_), format=format_)
+
 
 def _ParseNotYetAvailable(listItem):
 	holdInfo = _ParseHoldPosition(listItem)
 	format_ = _ParseFormatInfo(listItem)
 	return HoldNotReady(
 		title=_ParseTitle(listItem),
-		activationDate=_ParseDate(listItem), # TODO - this isn't an activation date anymore - it's the expiry date
+		activationDate=_ParseDate(listItem),  # TODO - this isn't an activation date anymore - it's the expiry date
 		queuePosition=holdInfo[0],
 		copies=holdInfo[1],
 		isDigital=_IsDigital(format_),
-		format=format_)
+		format=format_,
+	)
+
 
 def _ParseReadyForPickup(listItem):
 	format_ = _ParseFormatInfo(listItem)
-	return HoldReady(
-		title=_ParseTitle(listItem),
-		expiryDate=_ParseDate(listItem),
-		isDigital=_IsDigital(format_),
-		format=format_)
+	return HoldReady(title=_ParseTitle(listItem), expiryDate=_ParseDate(listItem), isDigital=_IsDigital(format_), format=format_)
+
 
 def _ParseInTransit(listItem):
 	format_ = _ParseFormatInfo(listItem)
-	return HoldInTransit(
-		title=_ParseTitle(listItem),
-		isDigital=_IsDigital(format_),
-		format=format_) # they don't seem to show this anymore
+	return HoldInTransit(title=_ParseTitle(listItem), isDigital=_IsDigital(format_), format=format_)  # they don't seem to show this anymore
+
 
 def _ParseRenewalCount(listItem):
 	# if there are holds, there will be no renewals
@@ -136,19 +135,23 @@ def _ParseRenewalCount(listItem):
 			raise ParseError(f'Failed to parse renew count: {renewCountElement.text}')
 		return 4 - int(match.group(1))
 
-	return 1 # we don't know how many renewals are really left - this just means at least one
+	return 1  # we don't know how many renewals are really left - this just means at least one
+
 
 def _ParseCheckedOut(listItem):
 	format_ = _ParseFormatInfo(listItem)
 	return Checkout(
 		title=_ParseTitle(listItem),
 		dueDate=_ParseDate(listItem),
-		renewals=_ParseRenewalCount(listItem), # really should be a "renewable" flag
+		renewals=_ParseRenewalCount(listItem),  # really should be a "renewable" flag
 		isDigital=_IsDigital(format_),
-		format=format_)
+		format=format_,
+	)
+
 
 def _IsDigital(format_):
 	return format_ in [FormatType.eBook, FormatType.DownloadableAudiobook]
+
 
 def _ParseFormatInfo(element):
 	formatIndicator = element.find(class_='cp-format-info')
@@ -168,12 +171,14 @@ def _ParseFormatInfo(element):
 			return type_
 	return None
 
+
 def _ParseDate(listItem):
 	dateAttr = listItem.find(class_='cp-short-formatted-date')
 	if dateAttr is None:
 		return None
 	# text value here seems to have been run through some javascript
 	return datetime.strptime(dateAttr.text, '%b %d, %Y').date()
+
 
 def _ParseHoldPosition(listItem):
 	text = listItem.find_all(class_='cp-hold-position')[0].text
